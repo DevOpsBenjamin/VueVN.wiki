@@ -17,4 +17,4 @@ VueVN is a visual novel engine built with modern web tools:
 - Tailwind CSS styling
 - Plugin system for per-project customization
 
-Continue to [Installation](Installation.md) to get started.
+Continue to [Installation](https://github.com/DevOpsBenjamin/VueVN/wiki/Installation) to get started.
