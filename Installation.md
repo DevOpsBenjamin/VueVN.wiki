@@ -1,5 +1,3 @@
-# Installation
-
 ## Prerequisites
 
 - Node.js 22 LTS
