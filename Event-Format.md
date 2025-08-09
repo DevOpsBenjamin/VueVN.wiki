@@ -1,5 +1,3 @@
-# Event Format
-
 Events define interactive scenes or actions. Each event file exports an
 object with specific fields.
 
