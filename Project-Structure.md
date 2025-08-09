@@ -1,5 +1,3 @@
-# Project Structure
-
 VueVN separates engine code from project content for clarity and
 customization.
 
