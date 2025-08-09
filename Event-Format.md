@@ -1,8 +1,10 @@
-Events define interactive scenes or actions. Each event file exports an
-object with specific fields.
+Events define interactive scenes or actions. Each event file exports a
+typed object implementing the `VNEvent` interface.
 
-```javascript
-export default {
+```typescript
+import type { VNEvent } from '@/engine/runtime/types';
+
+const wakeUp: VNEvent = {
   id: 'wake_up',
   name: 'Wake Up',
   conditions: (state) => state.chapter === 1 && !state.flags.wokeUp,
@@ -11,6 +13,8 @@ export default {
     state.flags.wokeUp = true;
   },
 };
+
+export default wakeUp;
 ```
 
 ## Fields
