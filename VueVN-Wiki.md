@@ -1,5 +1,3 @@
-# VueVN Wiki
-
 Welcome to the VueVN wiki. Here you’ll find everything needed to install,
 use, and extend the engine.
 
