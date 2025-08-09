@@ -28,8 +28,3 @@ export default {
 - Place events under `projects/<name>/events/<location>/`.
 - Use state flags to track progress.
 - Keep logic modular for reusability.
-
-## Related Pages
-
-- [Project Structure](Project-Structure.md)
-- [Installation](Installation.md)

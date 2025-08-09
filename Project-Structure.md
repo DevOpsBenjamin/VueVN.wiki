@@ -28,8 +28,3 @@ projects/my-visual-novel/engine/core/...
 ```
 
 Higher priority files in a project replace those in `engine/core/`.
-
-## See Also
-
-- [Installation](Installation.md)
-- [Event Format](Event-Format.md)

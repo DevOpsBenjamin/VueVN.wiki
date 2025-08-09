@@ -37,8 +37,3 @@
    ```bash
    npm run build my-visual-novel
    ```
-
-## Next Steps
-
-- Review the [Project Structure](Project-Structure.md)
-- Learn the [Event Format](Event-Format.md)
