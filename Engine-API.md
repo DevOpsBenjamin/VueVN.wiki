@@ -1,257 +1,267 @@
-Events receive an `engine` instance implementing the `EngineAPI` interface. This provides all methods needed for visual novel development.
+# 📖 Engine API
 
-## 🎨 Visual Methods
+The Engine API provides methods for creating interactive visual novel events. These are the ONLY methods available in the actual VueVN engine.
 
-### `engine.setBackground(path: string): void`
-Change the background image displayed behind all other elements.
+## 🎯 EngineAPI Interface
 
 ```typescript
-engine.setBackground('/assets/images/background/bedroom_day.png');
+interface EngineAPI {
+  // Display text and wait for user to continue
+  showText(text: string, from?: string): Promise<void>;
+  
+  // Show choices and wait for user selection
+  showChoices(choices: Array<Choice>): Promise<void>;
+  
+  // Run custom logic (minimal implementation)
+  runCustom(args: CustomArgs): Promise<void>;
+  
+  // Jump to another event
+  jump(eventId: string): Promise<void>;
+  
+  // Set background image (non-blocking)
+  setBackground(imagePath: string): void;
+  
+  // Set foreground image (non-blocking)  
+  setForeground(imagePath: string): void;
+}
 ```
 
-### `engine.setForeground(path: string): void`
-Set a foreground image that displays above the background but below dialogue.
+## 💬 Text Display
+
+### `await engine.showText(text: string, from?: string)`
+
+Displays text in the dialogue box and waits for user input to continue.
 
 ```typescript
-engine.setForeground('/assets/images/cg/special_scene.png');
-```
-
-### `engine.clearForeground(): void`
-Remove the current foreground image.
-
-```typescript
-engine.clearForeground();
-```
-
-## 💬 Dialogue Methods
-
-### `await engine.showText(text: string, speaker?: string): Promise<void>`
-Display dialogue or narration text. Waits for user interaction to continue.
-
-```typescript
-// Narration (no speaker)
-await engine.showText('The sun rises over the quiet town.');
+// Narration (no character name)
+await engine.showText("The sun rises over the quiet village.");
 
 // Character dialogue
-await engine.showText('Good morning! How are you today?', 'Alice');
-
-// Support for rich formatting
-await engine.showText('This is **bold** and *italic* text!', 'Narrator');
+await engine.showText("Good morning! How are you today?", "Alice");
 ```
 
 **Parameters:**
-- `text` - The dialogue text to display (supports markdown formatting)
-- `speaker` - Optional character name to display
+- `text` - The dialogue text to display
+- `from` - Optional character name to show
 
 **Behavior:**
-- Text displays in the dialogue box with speaker name
-- User must click or press key to advance
-- Automatically adds to history for go back/forward navigation
+- Text appears in the dialogue box
+- User clicks or presses key to advance
+- Adds to history for back/forward navigation
 
-## 🎯 Choice Methods
+## 🎯 Choice System
 
-### `await engine.showChoices(choices: Choice[]): Promise<ChoiceResult>`
-Present interactive choices to the player and wait for selection.
+### `await engine.showChoices(choices: Array<Choice>)`
+
+Displays numbered choices and waits for user selection.
 
 ```typescript
-const choice = await engine.showChoices([
-  { 
-    text: 'Go to school', 
-    id: 'school',
-    jump_id: 'school_entrance' 
-  },
-  { 
-    text: 'Stay home', 
-    id: 'home',
-    jump_id: 'home_morning',
-    condition: () => gameState.flags.sick === true
-  },
-  { 
-    text: 'Visit the park', 
-    id: 'park',
-    jump_id: 'park_morning'
-  }
+await engine.showChoices([
+  { text: "Go to school", branch: "school_path" },
+  { text: "Stay home", branch: "home_path" },
+  { text: "Visit the park", branch: "park_path" }
 ]);
-
-// Handle the result
-if (choice.id === 'school') {
-  gameState.location = 'school';
-}
-
-// Automatically jump to the specified event
-await engine.jump(choice.jump_id);
 ```
 
 **Choice Interface:**
 ```typescript
 interface Choice {
-  text: string;           // Display text for the choice
-  id: string;            // Unique identifier
-  jump_id: string;       // Event to jump to when selected
-  condition?: () => boolean; // Optional condition to show choice
+  text: string;    // Text shown to player
+  branch: string;  // Branch ID to execute when selected
 }
 ```
 
-**Returns:** `ChoiceResult` with the selected choice data.
+**How it works:**
+1. Choices appear as numbered buttons (1, 2, 3...)
+2. User clicks choice or presses number key
+3. Engine finds matching branch in event's `branches` object
+4. Executes the branch's `execute()` function
 
-## 🎲 Custom Logic Methods
+## 🏗️ Branch System
 
-### `await engine.runCustomLogic(type: string, args: any): Promise<any>`
-Execute custom minigames or complex interactive elements.
+Branches define what happens when a choice is selected:
 
 ```typescript
-// Run a timing minigame
-const result = await engine.runCustomLogic('timingGame', {
-  difficulty: 2,
-  timeLimit: 5000
-});
-
-if (result.success) {
-  gameState.player.money += 100;
-  await engine.showText('Great job! You earned 100 coins!');
-} else {
-  await engine.showText('Better luck next time...');
-}
-
-// Custom logic examples
-const dialogueResult = await engine.runCustomLogic('customDialogue', {
-  npc: 'shopkeeper',
-  items: ['sword', 'potion', 'map']
-});
-
-const puzzleResult = await engine.runCustomLogic('puzzleGame', {
-  type: 'sliding',
-  size: 3
-});
+export default {
+  id: 'morning_choice',
+  name: 'Morning Choice',
+  // ... other event properties
+  
+  async execute(engine, state) {
+    await engine.showText("What do you want to do this morning?");
+    await engine.showChoices([
+      { text: "Get breakfast", branch: "breakfast" },
+      { text: "Go back to sleep", branch: "sleep" }
+    ]);
+  },
+  
+  branches: {
+    breakfast: {
+      async execute(engine, state) {
+        state.player.energy += 10;
+        await engine.showText("You eat a healthy breakfast and feel energized!");
+        // Continue with more story...
+      }
+    },
+    
+    sleep: {
+      async execute(engine, state) {
+        state.player.energy += 5;
+        await engine.showText("You sleep for another hour and feel rested.");
+        // Continue with more story...
+      }
+    }
+  }
+};
 ```
 
-**Purpose**: Integrate complex interactive elements that require custom Vue components or game logic while maintaining perfect save/load and history compatibility.
+## 🎨 Visual Methods
 
-## 🔄 Navigation Methods
+### `engine.setBackground(imagePath: string)`
 
-### `await engine.jump(eventId: string): Promise<void>`
-Jump to another event by ID. This is how events connect to create story flow.
+Changes the background image immediately (non-blocking).
 
 ```typescript
-// Jump to a specific event
+engine.setBackground('/assets/images/background/bedroom_day.png');
+await engine.showText("You wake up in your bedroom.");
+```
+
+### `engine.setForeground(imagePath: string)`
+
+Sets a foreground image overlay (non-blocking).
+
+```typescript
+engine.setForeground('/assets/images/characters/alice_happy.png');
+await engine.showText("Alice appears with a big smile.", "Alice");
+```
+
+## 🔄 Navigation
+
+### `await engine.jump(eventId: string)`
+
+Stops current event and jumps to another event.
+
+```typescript
+// Jump to a different event
 await engine.jump('bedroom_morning');
 
-// Jump based on conditions
-if (gameState.flags.hasKey) {
+// Conditional jumping
+if (state.flags.hasKey) {
   await engine.jump('unlock_door');
 } else {
   await engine.jump('door_locked');
 }
 ```
 
-### `await engine.wait(milliseconds: number): Promise<void>`
-Pause execution for a specified duration.
+**Note:** Jump is currently commented out in ActionExecutor but the API exists.
+
+## 🎲 Custom Logic
+
+### `await engine.runCustom(args: CustomArgs)`
+
+Runs custom logic registered in the CustomRegistry.
 
 ```typescript
-// Brief pause for dramatic effect
-await engine.wait(1000);
-await engine.showText('...suddenly...');
-
-// Longer pause
-await engine.wait(3000);
-await engine.showText('Time passes...');
+// Basic custom logic call
+await engine.runCustom({
+  type: 'timingGame',
+  data: { difficulty: 2 }
+});
 ```
 
-**Note**: In development mode (`npm run dev`), waits are reduced for faster testing.
+**Current Status:** The custom system exists but is minimal. Most custom logic calls in the sample project are commented out.
 
-## 🎵 Audio Methods
+## 📊 State Management
 
-### `engine.playSound(path: string, loop?: boolean): void`
-Play a sound effect or background music.
-
-```typescript
-// Sound effect
-engine.playSound('/assets/sounds/door_open.mp3');
-
-// Background music (looping)
-engine.playSound('/assets/sounds/peaceful_theme.mp3', true);
-```
-
-### `engine.stopSound(): void`
-Stop all currently playing audio.
+Events have direct access to the game state:
 
 ```typescript
-engine.stopSound();
-```
-
-## 📊 State Access
-
-### `gameState: GameState`
-Access and modify the game state directly within events.
-
-```typescript
-// Read state
-if (gameState.player.level >= 5) {
-  await engine.showText('You are now experienced enough!');
+async execute(engine, state) {
+  // Read state
+  if (state.flags.metAlice) {
+    await engine.showText("Nice to see you again!");
+  } else {
+    await engine.showText("Hello, I'm Alice!");
+    state.flags.metAlice = true;
+  }
+  
+  // Modify player stats
+  state.player.name = "Hero";
+  
+  // Change location
+  state.location_id = "school";
+  
+  // Set time
+  state.gameTime.hour = 14;
+  state.gameTime.day = 2;
 }
-
-// Modify state
-gameState.player.money += 50;
-gameState.flags.metAlice = true;
-gameState.inventory.push('mysterious_key');
-
-// Complex state changes
-gameState.relationships.alice = Math.min(
-  gameState.relationships.alice + 10, 
-  100
-);
 ```
-
-**Important**: State changes are automatically tracked for save/load and history navigation.
 
 ## 🔍 Complete Example
 
+Here's a real example from the sample project:
+
 ```typescript
-export default {
-  id: 'morning_routine',
-  name: 'Morning Routine',
-  async execute(engine, gameState) {
-    // Set the scene
-    engine.setBackground('/assets/images/bedroom_morning.png');
-    
-    // Narration
-    await engine.showText('You wake up to sunlight streaming through the window.');
-    
-    // Character appears
-    engine.setForeground('/assets/images/characters/alice_happy.png');
-    
-    // Dialogue with character
-    await engine.showText('Good morning! Ready for our adventure?', 'Alice');
-    
-    // Player choice
-    const choice = await engine.showChoices([
-      { text: 'Yes, let\'s go!', id: 'excited', jump_id: 'adventure_start' },
-      { text: 'I need coffee first...', id: 'sleepy', jump_id: 'kitchen_scene' }
+// From projects/sample/events/start/intro.ts
+const intro: VNEvent = {
+  id: 'intro',
+  name: 'Introduction',
+  foreground: 'assets/images/background/intro/hall.png',
+  conditions: () => true,
+  unlocked: () => true,
+  locked: (state) => state.flags.introSeen,
+  
+  async execute(engine, state) {
+    await engine.showText("Welcome to VueVN game sample!");
+    await engine.showChoices([
+      { text: 'Start the adventure', branch: 'start_adventure' },
+      { text: 'Learn more about VueVN', branch: 'learn_more' }
     ]);
+  },
+
+  branches: {
+    start_adventure: {
+      async execute(engine, state) {
+        state.flags.introSeen = true;
+        state.location_id = bedroom.id;
+        await engine.showText("Great! Let's begin your adventure.");
+      }
+    },
     
-    // Update relationship based on choice
-    if (choice.id === 'excited') {
-      gameState.relationships.alice += 5;
-    }
-    
-    // Custom minigame
-    if (gameState.flags.hasMinigame) {
-      const result = await engine.runCustomLogic('morningQuiz', { difficulty: 1 });
-      if (result.score > 80) {
-        gameState.player.intelligence += 1;
+    learn_more: {
+      async execute(engine, state) {
+        await engine.showText("VueVN is a simple visual novel engine built with Vue 3.");
+        await engine.showText("It provides basic text, choices, and state management.");
+        // Loop back to original choice
+        await engine.showChoices([
+          { text: 'Start the adventure', branch: 'start_adventure' }
+        ]);
       }
     }
-    
-    // Clear foreground before jumping
-    engine.clearForeground();
-    
-    // Continue story
-    await engine.jump(choice.jump_id);
   }
 };
 ```
 
+## 🚫 What Does NOT Exist
+
+The following features were in outdated docs but **do not actually exist**:
+
+- `engine.wait()` - No timing delays
+- Sound/music methods
+- Animation systems
+- Rich text formatting
+- Advanced character management
+- Complex visual effects
+- Asset preloading methods
+
+## 💡 Development Tips
+
+- Keep events simple and focused
+- Use branches for all choice consequences
+- Modify `state` directly for persistence
+- Test choices by pressing number keys
+- Use browser dev tools to inspect state
+
 ---
 
-**Next**: Learn about the [Save System](Save-System) and how mid-event saves work.
-```
+**Next**: Learn how [Save System](Save-System) preserves your game progress.
