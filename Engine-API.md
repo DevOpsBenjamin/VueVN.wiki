@@ -12,15 +12,6 @@ interface EngineAPI {
   // Show choices and wait for user selection
   showChoices(choices: Array<Choice>): Promise<void>;
   
-  // Run custom logic (minimal implementation)
-  runCustom(args: CustomArgs): Promise<void>;
-  
-  // Jump to another event
-  jump(eventId: string): Promise<void>;
-  
-  // Set background image (non-blocking)
-  setBackground(imagePath: string): void;
-  
   // Set foreground image (non-blocking)  
   setForeground(imagePath: string): void;
 }
@@ -117,15 +108,6 @@ export default {
 
 ## 🎨 Visual Methods
 
-### `engine.setBackground(imagePath: string)`
-
-Changes the background image immediately (non-blocking).
-
-```typescript
-engine.setBackground('/assets/images/background/bedroom_day.png');
-await engine.showText("You wake up in your bedroom.");
-```
-
 ### `engine.setForeground(imagePath: string)`
 
 Sets a foreground image overlay (non-blocking).
@@ -135,41 +117,18 @@ engine.setForeground('/assets/images/characters/alice_happy.png');
 await engine.showText("Alice appears with a big smile.", "Alice");
 ```
 
-## 🔄 Navigation
+## 🎨 Background Images
 
-### `await engine.jump(eventId: string)`
-
-Stops current event and jumps to another event.
+Background images are handled automatically by the location system. Each event has a `foreground` property that sets the base event image when the event loads.
 
 ```typescript
-// Jump to a different event
-await engine.jump('bedroom_morning');
-
-// Conditional jumping
-if (state.flags.hasKey) {
-  await engine.jump('unlock_door');
-} else {
-  await engine.jump('door_locked');
-}
+const myEvent: VNEvent = {
+  id: 'bedroom_morning',
+  name: 'Bedroom Morning',
+  foreground: 'assets/images/background/bedroom/morning.png', // This sets the background
+  // ... rest of event
+};
 ```
-
-**Note:** Jump is currently commented out in ActionExecutor but the API exists.
-
-## 🎲 Custom Logic
-
-### `await engine.runCustom(args: CustomArgs)`
-
-Runs custom logic registered in the CustomRegistry.
-
-```typescript
-// Basic custom logic call
-await engine.runCustom({
-  type: 'timingGame',
-  data: { difficulty: 2 }
-});
-```
-
-**Current Status:** The custom system exists but is minimal. Most custom logic calls in the sample project are commented out.
 
 ## 📊 State Management
 
@@ -202,52 +161,73 @@ async execute(engine, state) {
 Here's a real example from the sample project:
 
 ```typescript
-// From projects/sample/events/start/intro.ts
+// From projects/sample/events/start/intro.ts (actual code)
+import { bedroom } from '@/generate/locations';
+import type { VNEvent } from '@/generate/types';
+
 const intro: VNEvent = {
   id: 'intro',
   name: 'Introduction',
   foreground: 'assets/images/background/intro/hall.png',
   conditions: () => true,
   unlocked: () => true,
-  locked: (state) => state.flags.introSeen,
+  locked: (state) => state.flags.introSeen, 
   
   async execute(engine, state) {
-    await engine.showText("Welcome to VueVN game sample!");
+    const multiline_text = `Welcome to VueVN game sample!
+This project is to help developer of game to understand the structure of the game.
+You can either start directly or learn about the framework`;
+    await engine.showText(multiline_text);
     await engine.showChoices([
       { text: 'Start the adventure', branch: 'start_adventure' },
-      { text: 'Learn more about VueVN', branch: 'learn_more' }
+      { text: 'Learn more about VueVN', branch: 'learn_more' },
+      { text: 'Debug MiniGame', branch: 'debug_minigame' },
     ]);
   },
 
   branches: {
     start_adventure: {
-      async execute(engine, state) {
+      async execute(engine, state) {    
         state.flags.introSeen = true;
         state.location_id = bedroom.id;
         await engine.showText("Great! Let's begin your adventure.");
+        await engine.showText("You head to your bedroom to start your journey.");
       }
     },
     
     learn_more: {
-      async execute(engine, state) {
-        await engine.showText("VueVN is a simple visual novel engine built with Vue 3.");
-        await engine.showText("It provides basic text, choices, and state management.");
-        // Loop back to original choice
+      async execute(engine, state) {        
+        await engine.showText("VueVN is a powerful TypeScript-based visual novel engine.");
+        await engine.showText("It is build to kinda mimic renpy features.");
+        await engine.showText("It supports branching storylines, custom logic, and mini-games!");
+        await engine.showText("You can now read about key binding or start your adventure.");
         await engine.showChoices([
-          { text: 'Start the adventure', branch: 'start_adventure' }
+          { text: 'Start the adventure', branch: 'start_adventure' },
+          { text: 'Learn about KeyBinding', branch: 'learn_key' },
         ]);
+      }
+    },
+    
+    debug_minigame: {
+      async execute(engine, state) {
+        await engine.showText("Starting debug minigame...");
+        // Custom logic calls are commented out - not ready yet
       }
     }
   }
 };
+
+export default intro;
 ```
 
 ## 🚫 What Does NOT Exist
 
 The following features were in outdated docs but **do not actually exist**:
 
+- `engine.jump()` - Event jumping is not implemented
+- `engine.runCustom()` - Custom logic system is not ready
 - `engine.wait()` - No timing delays
-- Sound/music methods
+- Sound/music methods  
 - Animation systems
 - Rich text formatting
 - Advanced character management

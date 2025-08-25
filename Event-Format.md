@@ -25,45 +25,56 @@ interface VNEvent {
 Here's the actual intro event from `projects/sample/events/start/intro.ts`:
 
 ```typescript
-import { bedroom } from '../../locations/bedroom';
+import { bedroom } from '@/generate/locations';
+import type { VNEvent } from '@/generate/types';
 
 const intro: VNEvent = {
   id: 'intro',
-  name: 'Introduction', 
+  name: 'Introduction',
   foreground: 'assets/images/background/intro/hall.png',
+  conditions: () => true,
+  unlocked: () => true,
+  locked: (state) => state.flags.introSeen,
   
-  // Event conditions
-  conditions: () => true,                    // Always available
-  unlocked: () => true,                      // Always unlocked  
-  locked: (state) => state.flags.introSeen, // Locked once seen
-  
-  // Main event execution
   async execute(engine, state) {
-    await engine.showText("Welcome to VueVN game sample!");
+    const multiline_text = `Welcome to VueVN game sample!
+This project is to help developer of game to understand the structure of the game.
+You can either start directly or learn about the framework`;
+    await engine.showText(multiline_text);
     await engine.showChoices([
       { text: 'Start the adventure', branch: 'start_adventure' },
-      { text: 'Learn more about VueVN', branch: 'learn_more' }
+      { text: 'Learn more about VueVN', branch: 'learn_more' },
+      { text: 'Debug MiniGame', branch: 'debug_minigame' },
     ]);
   },
-  
-  // Choice branches
+
   branches: {
     start_adventure: {
-      async execute(engine, state) {
+      async execute(engine, state) {    
         state.flags.introSeen = true;
         state.location_id = bedroom.id;
         await engine.showText("Great! Let's begin your adventure.");
+        await engine.showText("You head to your bedroom to start your journey.");
       }
     },
     
     learn_more: {
-      async execute(engine, state) {
-        await engine.showText("VueVN is a simple visual novel engine built with Vue 3.");
-        await engine.showText("It provides basic text, choices, and state management.");
-        // Can show more choices or continue story
+      async execute(engine, state) {        
+        await engine.showText("VueVN is a powerful TypeScript-based visual novel engine.");
+        await engine.showText("It is build to kinda mimic renpy features.");
+        await engine.showText("It supports branching storylines, custom logic, and mini-games!");
+        await engine.showText("You can now read about key binding or start your adventure.");
         await engine.showChoices([
-          { text: 'Start the adventure', branch: 'start_adventure' }
+          { text: 'Start the adventure', branch: 'start_adventure' },
+          { text: 'Learn about KeyBinding', branch: 'learn_key' },
         ]);
+      }
+    },
+    
+    debug_minigame: {
+      async execute(engine, state) {
+        await engine.showText("Starting debug minigame...");
+        // Custom logic calls are commented out - not ready yet
       }
     }
   }
@@ -90,7 +101,7 @@ export default intro;
   conditions: (state) => state.location_id === 'bedroom',
   
   // When player can actually select this event  
-  unlocked: (state) => state.gameTime.hour >= 7,
+  unlocked: (state) => state.flags.hasKey,
   
   // When event should be hidden (takes precedence)
   locked: (state) => state.flags.alreadyWokeUp,
@@ -119,7 +130,6 @@ export default intro;
     get_dressed: {
       async execute(engine, state) {
         state.player.dressed = true;
-        state.gameTime.hour += 1;
         await engine.showText("You get dressed and feel ready for the day.");
       }
     },
@@ -177,8 +187,7 @@ async execute(engine, state) {
   // Change location
   state.location_id = 'school';
   
-  // Update time
-  state.gameTime.hour = 14;
+  // Update time  
   state.gameTime.day += 1;
   
   // Modify player
@@ -203,19 +212,17 @@ The `foreground` property sets the background image:
 }
 ```
 
-### Dynamic Backgrounds
+### Background Images
 
-You can change backgrounds during execution:
+Background images are set by the `foreground` property and cannot be changed during event execution. The background is determined by the event definition only:
 
 ```typescript
-async execute(engine, state) {
-  engine.setBackground('/assets/images/bedroom_day.png');
-  await engine.showText("Morning sunlight fills your room.");
-  
-  // Change to different background
-  engine.setBackground('/assets/images/bedroom_evening.png'); 
-  await engine.showText("As evening approaches...");
-}
+// Background is set once when event loads
+const myEvent: VNEvent = {
+  id: 'bedroom_morning',
+  foreground: 'assets/images/background/bedroom/morning.png', // Fixed background
+  // ...
+};
 ```
 
 ### Character Sprites
@@ -293,7 +300,6 @@ interface GameState {
   player: { name: string };                    // Player info
   location_id: string;                         // Current location
   gameTime: {                                  // Game time
-    hour: number;    // 0-23
     day: number;
     month: number; 
     year: number;
@@ -326,7 +332,7 @@ Based on the actual codebase, these features from old docs **do not exist**:
 ### State Management
 - Use `state.flags` for story progress tracking
 - Use `state.location_id` to control which events appear
-- Use `state.gameTime` for time-based events
+- Time-based conditions should be checked in event `conditions()`, not in `locked()/unlocked()` 
 - Keep state modifications in branches, not main execute
 
 ### File Organization
