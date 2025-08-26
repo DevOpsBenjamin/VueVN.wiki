@@ -1,6 +1,6 @@
 # 🔨 Build System
 
-VueVN's build system provides production-ready optimization with single-file outputs and comprehensive asset management.
+VueVN's build system provides production-ready optimization with single-file outputs and **location-centric asset management**.
 
 ## ⚡ Production Build Process
 
@@ -8,41 +8,59 @@ VueVN's build system provides production-ready optimization with single-file out
 npm run build my-project
 ```
 
-### Build Pipeline
+### Location-Centric Build Pipeline
 
-1. **🔄 Code Generation** - Generate all TypeScript files from project structure
-2. **✅ Type Checking** - Validate TypeScript compilation (may show UI warnings)  
-3. **📦 Vite Build** - Bundle and optimize JavaScript/CSS
-4. **🖼️ Asset Processing** - Optimize images and copy project assets
-5. **📄 Single File** - Create self-contained HTML file
-6. **📊 Build Report** - Generate size and performance metrics
+1. **📍 Location Scanning** - Scan all project locations and global resources
+2. **🔄 Code Generation** - Generate TypeScript indexes and location manifests
+3. **🖨️ Asset Copying** - Copy assets to `public/` with location-based paths
+4. **✅ Type Checking** - Validate TypeScript compilation (may show UI warnings)  
+5. **📦 Vite Build** - Bundle and optimize JavaScript/CSS with Tailwind
+6. **📄 Single File** - Create self-contained HTML file with embedded assets
+7. **📊 Build Report** - Generate size and performance metrics
 
-### Build Output
+### Build Output (Location-Centric)
 
 ```
 dist/
-├── index.html          # Single-file build (~120kB optimized)
-├── assets/            # Project-specific assets
-│   ├── images/        # Optimized images
-│   ├── sounds/        # Audio files
-│   └── videos/        # Video assets
-└── build-info.json    # Build metadata and stats
+├── game.html          # Single-file game build (145.48 kB optimized)
+├── global/            # Global assets
+│   ├── images/        # Global UI, menus, intro
+│   └── sounds/        # Global sound effects
+├── bedroom/           # Location-specific assets
+│   ├── images/        # Bedroom backgrounds, sprites
+│   └── sounds/        # Bedroom ambient sounds
+├── city/              # City location assets
+│   ├── images/
+│   └── sounds/
+└── [other-locations]/ # Additional location assets
 ```
 
-## 🎯 Single-File Architecture
+**Asset Path Structure:**
+- Global assets: `/global/images/intro/hall.png`
+- Location assets: `/bedroom/images/background/morning.png`
 
-VueVN builds to a **single HTML file** containing:
-- Complete Vue 3 application
-- All TypeScript/JavaScript code
-- CSS styles (Tailwind CSS purged)
-- Project configuration
-- Asset references (external files)
+## 🎯 Development vs Production Architecture
+
+### Development Environment
+- **Single Vite dev server** at http://localhost:5173
+- **Editor interface** with integrated floating game window
+- **Shared Pinia state** between editor and game for seamless testing
+- **Real-time editing** with immediate game window updates
+
+### Production Build
+VueVN builds to a **single HTML file** (`game.html`) containing:
+- Complete Vue 3 application with location-centric engine
+- All TypeScript/JavaScript code (engine + generated indexes)
+- CSS styles (Tailwind CSS purged and optimized)
+- Project configuration and location manifests
+- Asset references to location-based external files
 
 **Benefits:**
 - Easy deployment and distribution
-- No server requirements
+- No server requirements (just copy dist/ folder)
 - Offline-capable visual novels
 - Simple hosting on any web server
+- Location-based asset caching for performance
 
 ## ⚙️ Build Configuration
 

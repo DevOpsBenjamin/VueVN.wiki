@@ -1,301 +1,343 @@
 # 🏗️ Project Structure
 
-VueVN uses a **project-based architecture** that separates the engine from individual visual novel projects, enabling multiple projects and complete customization.
+VueVN uses a **location-centric architecture** that organizes visual novel projects around locations, enabling complex sandbox games while maintaining developer simplicity and engine performance.
 
 ## 📁 Core Architecture
 
 ```
 VueVN/
-├── src/                    # Engine source code
+├── engine_src/             # Engine source code
 │   ├── engine/            # Core VN engine 
-│   ├── editor/            # Development tools
-│   ├── generate/          # Auto-generated files (do not edit)
-│   └── main.ts            # Application entry point
+│   ├── components/        # Vue UI components
+│   ├── stores/            # Pinia state management
+│   ├── types/             # TypeScript interfaces
+│   └── main.ts            # Engine entry point
+├── editor_src/            # Development editor
+│   ├── components/        # Editor UI components
+│   ├── stores/            # Editor state
+│   └── main.ts            # Editor entry point
 ├── projects/              # Individual VN projects
-│   ├── sample/           # Demo project
-│   └── my-novel/         # Your projects
+│   ├── 0-template/        # Template for new projects
+│   ├── 1-beginer-sample/  # Basic demo project
+│   └── 2-advance-sample/  # Advanced features demo
+├── generate/              # Auto-generated files (do not edit)
+├── public/                # Static assets (copied from projects)
 ├── scripts/               # Build and generation scripts
-├── wiki/                  # Documentation (git submodule)
+├── wiki/                  # Documentation
 └── dist/                  # Production builds
 ```
 
 ## 🎮 Engine Structure
 
-### Core Engine (`src/engine/`)
+### Dual HTML Structure
+- **engine.html**: Main game runtime
+- **editor.html**: Development editor interface
+
+### Core Engine (`engine_src/`)
 
 ```
-src/engine/
-├── runtime/               # Core engine logic
-│   ├── Engine.ts         # Main engine orchestrator
-│   ├── Managers/         # Specialized managers
+engine_src/
+├── engine/                # Core engine logic
+│   ├── Core/              # Core systems
+│   │   ├── Engine.ts      # Main engine orchestrator
+│   │   ├── ActionExecutor.ts    # Action playback system
+│   │   ├── SimulateRunner.ts    # Event simulation for dual-phase
+│   │   └── EngineSave.ts        # Save/load system
+│   ├── Managers/          # Specialized managers
 │   │   ├── HistoryManager.ts      # Go back/forward navigation
-│   │   ├── ActionExecutor.ts      # Action playback system
 │   │   ├── EventManager.ts        # Event loading and management
+│   │   ├── LocationManager.ts     # Location-specific resource loading
 │   │   ├── NavigationManager.ts   # UI navigation coordination
 │   │   └── InputManager.ts        # User input handling
-│   ├── SimulateRunner.ts # Event simulation for dual-phase
-│   └── EngineSave.ts     # Save/load system
-├── app/                   # Vue application components
-│   ├── Engine.vue        # Main engine wrapper
-│   ├── Game.vue          # Game display component
-│   ├── Loading.vue       # Loading screen
-│   └── Main.vue          # Application root
-├── core/                  # UI components (z-index layered)
-│   ├── Background.vue    # Background images (z:0)
-│   ├── Drawing.vue       # Character sprites (z:20)
-│   ├── Foreground.vue    # Foreground CGs (z:30)
-│   ├── Dialogue.vue      # Text display (z:40)
-│   └── Choice.vue        # Choice selection (z:50)
-├── menu/                  # Menu system
-│   ├── MainMenu.vue      # Main game menu
-│   ├── SaveLoadMenu.vue  # Save/load interface
-│   └── ActionOverlay.vue # Action buttons
-├── types/                 # TypeScript interfaces
+├── components/            # Vue application components
+│   ├── app/              # Main application
+│   │   ├── Engine.vue    # Main engine wrapper
+│   │   ├── Game.vue      # Game display component
+│   │   ├── Loading.vue   # Loading screen
+│   │   └── Main.vue      # Application root
+│   ├── core/             # UI components (z-index layered)
+│   │   ├── Background.vue    # Background images (z:0)
+│   │   ├── Drawing.vue       # Character sprites (z:20)
+│   │   ├── Foreground.vue    # Foreground CGs (z:30)
+│   │   ├── Dialogue.vue      # Text display (z:40)
+│   │   └── Choice.vue        # Choice selection (z:50)
+│   └── menu/             # Menu system
+│       ├── MainMenu.vue      # Main game menu
+│       ├── SaveLoadMenu.vue  # Save/load interface
+│       └── ActionOverlay.vue # Action buttons
+├── types/                # TypeScript interfaces
 │   ├── engine/           # Engine-specific types
+│   ├── manager/          # Manager-specific types
 │   └── stores/           # State management interfaces
-├── stores/                # Pinia state management
+├── stores/               # Pinia state management
 │   ├── engineState.ts    # Engine state (UI, navigation)
-│   └── baseGameState.ts  # Base game state structure
-└── enums/                 # TypeScript enums
+│   └── gameState.ts      # Base game state structure
+└── enums/                # TypeScript enums
     ├── EngineStateEnum.ts
     └── VNActionEnum.ts
 ```
 
-### Generated Files (`src/generate/`)
+### Generated Files (`generate/`)
 
 **⚠️ Do not edit these files directly - they are auto-generated**
 
 ```
-src/generate/
-├── runtime.ts            # All engine/project runtime exports
-├── types.ts              # Merged TypeScript interfaces  
-├── events.ts             # Auto-indexed events by location
+generate/
 ├── components.ts         # Vue component registrations
-├── stores.ts             # State management exports
-├── actions.ts            # Custom action exports
-├── enums.ts              # Consolidated enums
-├── locations.ts          # Location definitions
-├── npcs.ts               # Character exports
-└── minigames.ts          # Custom logic components
+├── engine.ts            # All engine/project runtime exports
+├── enums.ts             # Consolidated enums
+├── project.ts           # Project data and configuration
+├── stores.ts            # State management exports
+├── types.ts             # Merged TypeScript interfaces
+├── global/              # Global (non-location) resources
+│   ├── actions.ts       # Global actions index
+│   ├── events.ts        # Global events index
+│   └── index.ts         # Global resources export
+└── locations/           # Location-specific resources
+    ├── bedroom/
+    │   ├── actions.ts   # Bedroom actions index
+    │   ├── events.ts    # Bedroom events index
+    │   └── index.ts     # Bedroom resources export
+    ├── city/
+    └── [location]/
 ```
 
-## 🎯 Project Structure
+## 🎯 Project Structure (Location-Centric)
 
-Each project in `projects/` is completely isolated:
+VueVN now uses a **location-centric architecture** that organizes all resources around game locations for better performance and development experience.
 
-### Complete Project Layout
+### Project Types
+
+**0-template/**: Base template used by `npm run add-project`
+**1-beginer-sample/**: Basic demo showing core functionality
+**2-advance-sample/**: Advanced demo with custom components, minigames, and complex features
+
+### Complete Location-Centric Layout
 
 ```
-projects/my-visual-novel/
+projects/1-beginer-sample/
 ├── config.json           # Project configuration
-├── events/               # Event files organized by location
-│   ├── start/
-│   │   └── intro.ts     # Starting event
+├── global/               # Non-location resources
+│   ├── actions/         # System-wide actions
+│   │   └── wait.ts     # Global wait action
+│   ├── events/          # System events (intro, cutscenes)
+│   │   └── intro.ts    # Game intro event
+│   ├── images/          # Global UI assets
+│   │   ├── intro/
+│   │   │   └── hall.png
+│   │   └── menu/
+│   │       └── main.png
+│   └── sounds/          # Global sound effects
+├── locations/           # Location-specific resources
 │   ├── bedroom/
-│   │   ├── morning/
-│   │   │   └── wake_up.ts
-│   │   ├── choice-event.ts
-│   │   └── timing-event.ts
-│   └── school/
-│       ├── entrance.ts
-│       └── classroom.ts
-├── assets/               # Project-specific media
-│   ├── images/
-│   │   ├── background/
-│   │   │   ├── bedroom_day.png
-│   │   │   └── school_exterior.png
-│   │   ├── characters/
-│   │   │   ├── alice_happy.png
-│   │   │   └── bob_surprised.png
-│   │   └── cg/
-│   │       └── ending_scene.png
-│   ├── sounds/
-│   │   ├── music/
-│   │   │   └── main_theme.mp3
-│   │   └── effects/
-│   │       └── door_open.wav
-│   └── videos/
-│       └── intro_cutscene.mp4
-├── components/           # Custom Vue components
-│   ├── TimingGame.vue   # Custom minigames
-│   ├── CustomDialogue.vue
-│   └── SpecialEffect.vue
-├── stores/               # Custom state management
-│   └── gameState.ts     # Project-specific game state
-├── types/                # TypeScript interfaces
-│   ├── stores/
-│   │   ├── GameState.ts
-│   │   └── Player.ts
-│   └── npcs/
-│       ├── Alice_NPC.ts
-│       └── Bob_NPC.ts
-├── locations/            # Location definitions
-│   ├── bedroom.ts
-│   ├── school.ts
-│   └── park.ts
-├── npcs/                 # Character definitions
-│   ├── alice.ts
-│   └── bob.ts
-├── minigames/            # Custom logic implementations
-│   └── TimingGameLogic.ts
-└── runtime/              # Custom engine overrides (optional)
-    ├── HistoryManager.ts # Custom history implementation
-    └── CustomComponent.vue
+│   │   ├── actions/     # Actions available in bedroom
+│   │   │   └── try_sleep.ts
+│   │   ├── events/      # Events that happen in bedroom
+│   │   │   └── try_sleep.ts
+│   │   ├── images/      # Bedroom-specific images
+│   │   │   └── background/
+│   │   │       ├── morning.png
+│   │   │       └── night.png
+│   │   ├── sounds/      # Bedroom-specific sounds
+│   │   └── info.ts      # Location configuration
+│   ├── city/
+│   │   └── info.ts
+│   ├── hallway/
+│   └── mother_room/
+└── plugins/             # Project-specific customizations
+    ├── stores/
+    │   └── gameState.ts # Custom game state
+    └── types/
+        └── stores/
+            ├── GameState.ts
+            └── NPC.ts
 ```
 
-### Configuration File
+### Advanced Project Example (2-advance-sample)
 
-```json
-// projects/my-visual-novel/config.json
-{
-  "name": "My Visual Novel",
-  "version": "1.0.0",
-  "description": "An amazing visual novel adventure",
-  "author": "Your Name",
-  "startEvent": "intro",
-  "settings": {
-    "autoSaveInterval": 30000,
-    "maxHistoryEntries": 50,
-    "textSpeed": "normal",
-    "enableVoices": true
-  },
-  "features": {
-    "saveSystem": true,
-    "historyNavigation": true,
-    "customMinigames": true,
-    "voiceActing": false
-  }
-}
 ```
+projects/2-advance-sample/
+├── config.json
+├── global/              # System-wide resources
+│   ├── assets/          # Renamed from 'images' for clarity
+│   │   ├── images/
+│   │   │   ├── background/
+│   │   │   │   ├── bedroom/
+│   │   │   │   │   ├── morning.png
+│   │   │   │   │   └── night.png
+│   │   │   │   └── intro/
+│   │   │   │       └── hall.png
+│   │   │   └── menu.png
+│   │   └── sounds/
+│   └── events/
+│       └── intro.ts
+├── locations/           # Rich location-specific content
+│   ├── bedroom/
+│   │   ├── actions/     # Multiple bedroom actions
+│   │   │   └── try_sleep.ts
+│   │   ├── events/      # Complex bedroom events
+│   │   │   ├── choice-event.ts
+│   │   │   ├── timing-event.ts
+│   │   │   ├── try_sleep.ts
+│   │   │   └── morning/
+│   │   │       └── after-intro.ts
+│   │   └── location.ts  # Location configuration
+│   ├── city/
+│   │   ├── actions/
+│   │   │   ├── explore_shops.ts
+│   │   │   └── using_atm.ts
+│   │   ├── events/
+│   │   │   ├── city-center.ts
+│   │   │   ├── explore_shops.ts
+│   │   │   └── use_atm.ts
+│   │   └── location.ts
+│   └── neighbor_entrance/
+│       ├── actions/
+│       │   └── knock_door.ts
+│       ├── events/
+│       │   ├── knock_door.ts
+│       │   ├── late-visit.ts
+│       │   └── knock_door/
+│       │       ├── knock-door-main.ts
+│       │       └── relation/
+│       │           ├── friend.ts
+│       │           ├── lover.ts
+│       │           └── stranger.ts
+│       └── location.ts
+├── plugins/             # Advanced customizations
+│   └── components/      # Custom UI components
+│       ├── TimingGame.vue      # Custom minigame
+│       └── menu/
+│           ├── TopBarOverlay.vue    # Custom top bar
+│           └── UserInfoPanel.vue    # Custom user info
+├── runtime/             # Engine extensions
+│   └── LocationLinker.ts
+├── stores/              # Extended state management
+│   ├── gameState.ts
+│   └── NPC.ts
+└── types/               # Advanced type definitions
+    └── stores/
+        ├── GameState.ts
+        ├── GameStateActions.ts
+        ├── GameStateStore.ts
+        └── Player.ts
+```
+
+## 🔧 Location-Centric Benefits
+
+### Automatic Resource Loading
+- **Smart Loading**: Only load resources for current and adjacent locations
+- **Performance**: Reduced memory usage for large games
+- **Organization**: Clear separation of location-specific content
+- **Scalability**: Support dozens of locations without performance loss
+
+### Development Experience
+- **Logical Organization**: Find all bedroom content in `locations/bedroom/`
+- **Asset Management**: Images/sounds automatically linked to locations
+- **Code Completion**: Generated indexes provide full IntelliSense
+- **Hot Reloading**: Changes reflect immediately in development
+
+### Build System Integration
+
+```
+Asset Copying Process:
+projects/1-beginer-sample/global/images/ → public/global/images/
+projects/1-beginer-sample/locations/bedroom/images/ → public/bedroom/images/
+```
+
+Assets are accessible at:
+- `/global/images/intro/hall.png`
+- `/bedroom/images/background/morning.png`
+- `/city/sounds/traffic.mp3`
 
 ## 🔄 Generated Import System
 
-VueVN uses a **generated import system** for extensibility:
-
-### How It Works
-
-1. **Build System Scan**: Scans both engine and project files
-2. **Priority Resolution**: Project files override engine files
-3. **Index Generation**: Creates consolidated export files
-4. **Type Merging**: Combines TypeScript interfaces
-
-### Example Generated Runtime
-
-```typescript
-// src/generate/runtime.ts (auto-generated)
-
-// Engine components (can be overridden by projects)
-export { default as Engine } from '../engine/runtime/Engine';
-export { default as HistoryManager } from '../engine/runtime/Managers/HistoryManager';
-export { default as ActionExecutor } from '../engine/runtime/Managers/ActionExecutor';
-
-// Project overrides (if they exist)
-export { default as CustomHistoryManager } from '../../projects/my-novel/runtime/HistoryManager';
-export { default as TimingGame } from '../../projects/my-novel/components/TimingGame.vue';
-
-// Auto-detected events
-export { default as intro } from '../../projects/my-novel/events/start/intro';
-export { default as wake_up } from '../../projects/my-novel/events/bedroom/morning/wake_up';
-```
+The engine uses generated imports for complete extensibility:
 
 ### Engine Import Rules
 
 **✅ Correct (Extensible):**
 ```typescript
 // Engine files must use generated imports
-import { HistoryManager, ActionExecutor } from '@/generate/runtime';
-import type { EngineState, GameState } from '@/generate/types';
+import { Engine } from '@/generate/runtime';
+import type { EngineState } from '@/generate/types';
 ```
 
 **❌ Wrong (Not Extensible):**
 ```typescript
 // This prevents project customization
-import HistoryManager from './Managers/HistoryManager';
-import type { EngineState } from '../types/EngineState';
+import Engine from './Engine';
 ```
 
-## 🔧 Plugin System Integration
-
-### Override Any Engine Component
+### Generated Location Resources
 
 ```typescript
-// projects/my-novel/runtime/HistoryManager.ts
-// This automatically replaces the engine's HistoryManager
-export default class CustomHistoryManager {
-  // Your custom implementation
-  // Must maintain same interface as original
-}
-```
+// generate/locations/bedroom/index.ts (auto-generated)
+export * as actions from './actions';
+export * as events from './events';
 
-### Custom UI Components
-
-```vue
-<!-- projects/my-novel/core/Dialogue.vue -->
-<!-- This replaces the engine's dialogue component -->
-<template>
-  <div class="custom-dialogue">
-    <!-- Your custom dialogue implementation -->
-  </div>
-</template>
-```
-
-### Extended Type Definitions
-
-```typescript
-// projects/my-novel/types/stores/GameState.ts
-import type { BaseGameState } from '@/engine/types/stores/GameState';
-
-export interface GameState extends BaseGameState {
-  // Add your custom properties
-  relationships: Record<string, number>;
-  achievements: string[];
-  customFlags: {
-    metSecretCharacter: boolean;
-    unlockedSpecialEnding: boolean;
-  };
-}
+export const locationData = {
+  name: 'bedroom',
+  displayName: 'Bedroom',
+  actions: ['try_sleep'],
+  events: ['try_sleep'],
+  hasImages: true,
+  hasSounds: true
+};
 ```
 
 ## 📊 Build System Flow
 
 ```mermaid
 graph TD
-    A[Project Files] --> B[Generate Scripts]
-    C[Engine Files] --> B
-    B --> D[Runtime Exports]
-    B --> E[Type Definitions]
-    B --> F[Event Indexes]
-    D --> G[TypeScript Compilation]
-    E --> G
-    F --> G
-    G --> H[Vite Build]
-    H --> I[Production Bundle]
+    A[Project Locations] --> B[Generate Scripts]
+    C[Global Resources] --> B
+    D[Engine Files] --> B
+    B --> E[Location Indexes]
+    B --> F[Resource Manifests]
+    B --> G[Type Definitions]
+    E --> H[Asset Copying]
+    F --> H
+    G --> I[TypeScript Compilation]
+    H --> J[Vite Build]
+    I --> J
+    J --> K[Production Bundle]
 ```
 
 ### Generation Process
 
-1. **Scan Phase**: Find all files in engine and current project
-2. **Resolution Phase**: Project files override engine files
-3. **Generation Phase**: Create consolidated export files
-4. **Compilation Phase**: TypeScript validates everything
-5. **Build Phase**: Vite bundles for production
+1. **Location Scan**: Find all locations and their resources
+2. **Resource Indexing**: Create indexes for actions, events, assets
+3. **Global Processing**: Handle system-wide resources
+4. **Asset Copying**: Copy to public/ with correct paths
+5. **Type Generation**: Create type-safe resource access
+6. **Compilation**: TypeScript validates everything
+7. **Build**: Vite bundles for production
 
 ## 🎯 Development Workflow
 
-### Adding New Content
+### Adding New Locations
 
-**📝 Events**: Create `.ts` files in `events/location/` - auto-detected  
-**🎨 Assets**: Add to `assets/` - served automatically  
-**🧩 Components**: Create `.vue` files in `components/` - auto-registered  
-**📊 State**: Extend interfaces in `types/stores/` - auto-merged  
-**🎮 Minigames**: Add to `minigames/` and register in components  
+```bash
+# Create location structure
+mkdir -p projects/my-novel/locations/kitchen/{actions,events,images,sounds}
+echo "export const locationInfo = { name: 'kitchen' };" > projects/my-novel/locations/kitchen/info.ts
+
+# Add images
+cp kitchen_bg.png projects/my-novel/locations/kitchen/images/
+
+# Add events
+echo "export default async function kitchenIntro() { /* */ }" > projects/my-novel/locations/kitchen/events/intro.ts
+
+# Build automatically detects and indexes everything
+npm run dev my-novel
+```
 
 ### File Organization Best Practices
 
-- **Events by Location**: Group related events in location folders
-- **Asset Categories**: Separate images, sounds, videos clearly  
-- **Component Purpose**: Name components by function, not appearance
-- **Type Definitions**: Keep interfaces close to their usage
+- **Location Resources**: Keep everything location-specific in `locations/[name]/`
+- **Global Resources**: Use `global/` for system-wide content (intro, menus, etc.)
+- **Asset Organization**: Mirror code structure in image/sound folders
 - **Consistent Naming**: Use kebab-case for files, PascalCase for components
 
 ---

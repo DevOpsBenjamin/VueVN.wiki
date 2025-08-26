@@ -32,9 +32,23 @@ cd VueVN
 # Using npm (recommended)
 npm install
 
-# Using yarn (alternative)
+# Using yarn (alternative)  
 yarn install
 ```
+
+### 3. Create Your First Project
+```bash
+# Create a new visual novel project
+npm run add-project my-first-novel
+
+# Start development server
+npm run dev my-first-novel
+```
+
+### 4. Open in Browser
+- **Development Environment**: http://localhost:5173
+  - Editor interface with integrated floating game window
+  - Shared Pinia state for seamless development and testing
 
 **Dependencies installed:**
 - Vue 3.5.17 - Frontend framework
